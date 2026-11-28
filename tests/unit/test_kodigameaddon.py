@@ -234,6 +234,19 @@ def test_kodigameaddon_deadzonedefault(kodigameaddon, libretrowrappermock):
         == ['0', '0%', '0.00', '0.010', '100', '0', '33']
 
 
+def test_kodigameaddon_pacingdefault(kodigameaddon, libretrowrappermock):
+    """ Test that Flycast's Vblank Pacing defaults to on """
+    setup_library(libretrowrappermock, [
+        make_option('reicast_vblank_pacing', 'Vblank Pacing',
+                    ['disabled', 'enabled'], 'disabled'),
+        make_option('reicast_auto_skip_frame', 'Auto Skip Frame',
+                    ['disabled', 'some', 'more'], 'disabled'),
+    ])
+    kodigameaddon.load_library_file()
+    assert [setting['default'] for setting in kodigameaddon.info['settings']] \
+        == ['enabled', 'disabled']
+
+
 def test_kodigameaddon_settingscategories(kodigameaddon, libretrowrappermock):
     """ Test that options are grouped into the categories a core declares """
     setup_library(libretrowrappermock, [

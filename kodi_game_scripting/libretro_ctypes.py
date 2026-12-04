@@ -179,6 +179,16 @@ class RetroSystemInfo(ctypes.Structure):
 RETRO_LOG_PRINTF_T = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_char_p)
 
 
+class RetroGameInfo(ctypes.Structure):
+    """ struct retro_game_info """
+    _fields_ = [
+        ('path', ctypes.c_char_p),
+        ('data', ctypes.c_void_p),
+        ('size', ctypes.c_size_t),
+        ('meta', ctypes.c_char_p)
+    ]
+
+
 class RetroLogCallback(ctypes.Structure):
     """ struct retro_log_callback """
     _fields_ = [('log', RETRO_LOG_PRINTF_T)]
@@ -286,6 +296,27 @@ def _pair_strings(english, localised):
     return paired
 
 
+def _merge_by_key(items, more):
+    """ Add the items only more has, each after the one it follows there """
+    merged = list(items)
+    position = 0
+    for item in more:
+        known = [index for index, existing in enumerate(merged)
+                 if existing['key'] == item['key']]
+        if known:
+            position = known[0] + 1
+        else:
+            merged.insert(position, item)
+            position += 1
+    return merged
+
+
+def _names_game(key, game):
+    """ Whether an option key carries the name of the game it was made for """
+    return re.search(r'(?:^|[^0-9a-z])' + re.escape(game.lower()) +
+                     r'(?:[^0-9a-z]|$)', key.lower()) is not None
+
+
 def _str(char_p):
     """ Decode a char* that may be NULL """
     return char_p.decode('utf-8', 'replace') if char_p else ''
@@ -333,8 +364,9 @@ class LibretroWrapper:
                        self.need_fullpath, self.block_extract,
                        self.supports_no_game, self.supports_disc_control)
 
-    def __init__(self, library_path):
-        probe_result, reason = self.probe(library_path)
+    def __init__(self, library_path, probe_content=()):
+        probe_result, reason = self._probe_with_content(
+            library_path, probe_content)
         if probe_result is None:
             raise OSError(f"Failed to probe {library_path}: {reason}")
 
@@ -356,13 +388,39 @@ class LibretroWrapper:
         # {language: {english text: translated text}}, for the languages the
         # core carries a table for
         self.translations = self._probe_translations(
-            library_path, probe_result)
+            library_path, probe_result, probe_content)
 
         # opengl linkage
         self.opengl_linkage = self.has_opengl_linkage(library_path)
 
     @classmethod
-    def _probe_translations(cls, library_path, english):
+    def _probe_with_content(cls, library_path, probe_content, language=0):
+        """ Probe the core, then once per game it is given to load
+
+        For a core that registers its options in retro_load_game(). Each game
+        registers the options that apply to it, so the options are the union
+        of them all, less the ones keyed on one game's name. """
+        result, reason = cls.probe(library_path, language)
+        if result is None:
+            return result, reason
+
+        for content in probe_content:
+            game = os.path.splitext(content)[0]
+            loaded, _ = cls.probe(library_path, language, content)
+            if loaded is None:
+                continue
+            result['options'] = _merge_by_key(
+                result['options'],
+                [option for option in loaded['options']
+                 if not _names_game(option['key'], game)])
+            result['categories'] = _merge_by_key(
+                result['categories'], loaded['categories'])
+            for flag in ('translatable', 'translated'):
+                result[flag] = result[flag] or loaded[flag]
+        return result, reason
+
+    @classmethod
+    def _probe_translations(cls, library_path, english, probe_content):
         """ Ask the core for its strings once per language it may know
 
         Cores ship their translations inside themselves and choose a table
@@ -375,7 +433,8 @@ class LibretroWrapper:
         for language in RetroLanguage:
             if language is RetroLanguage.ENGLISH:
                 continue
-            localised, _ = cls.probe(library_path, int(language))
+            localised, _ = cls._probe_with_content(
+                library_path, probe_content, int(language))
             if localised is None or not localised.get('translated'):
                 continue
             paired = _pair_strings(english, localised)
@@ -384,7 +443,7 @@ class LibretroWrapper:
         return translations
 
     @classmethod
-    def probe(cls, library_path, language=0):
+    def probe(cls, library_path, language=0, content=None):
         """ Load the core in a helper process and report what it registers.
 
         Some cores only register their options in retro_init(), and some cores
@@ -395,6 +454,10 @@ class LibretroWrapper:
         The helper runs in a directory of its own, because retro_init() is
         also where a core is entitled to write its config file.
 
+        Given content, a file name, the core is also asked to load an empty
+        file of that name. That is enough for a core that picks its driver by
+        name and registers the options before it reads any data.
+
         Returns (result, reason), where reason says what went wrong if the
         core couldn't be read -- a core that won't load is the everyday case
         here, and "undefined symbol: mpeg2_info" is the answer to why. """
@@ -404,11 +467,18 @@ class LibretroWrapper:
                 result_path = result_file.name
 
             with tempfile.TemporaryDirectory() as scratch_directory:
+                arguments = [os.path.abspath(library_path), result_path,
+                             str(language)]
+                if content:
+                    content_path = os.path.join(scratch_directory, content)
+                    with open(content_path, 'wb'):
+                        pass
+                    arguments.append(content_path)
+
                 helper = subprocess.run(
                     [sys.executable, '-m',
                      'kodi_game_scripting.libretro_ctypes',
-                     '--probe', os.path.abspath(library_path), result_path,
-                     str(language)],
+                     '--probe'] + arguments,
                     check=False, timeout=PROBE_TIMEOUT_SECONDS,
                     stderr=subprocess.PIPE,
                     cwd=scratch_directory, env=cls._probe_environment())
@@ -479,9 +549,11 @@ class LibretroProbe:
 
         Runs in a helper process; see LibretroWrapper.probe(). """
 
-    def __init__(self, library_path, result_path, language=0):
+    def __init__(self, library_path, result_path, language=0,
+                 content_path=None):
         self._result_path = result_path
         self._language = language
+        self._content_path = content_path
         self._lib = ctypes.cdll.LoadLibrary(library_path)
         self._result = {
             'system_info': {
@@ -518,8 +590,16 @@ class LibretroProbe:
         self._write()
 
         # Some cores defer registering their options to retro_init()
-        self._init()
+        self._call('retro_init')
         self._write()
+
+        # And some to retro_load_game()
+        if self._content_path:
+            self._load_game()
+            self._write()
+
+        if hasattr(self._lib, 'retro_deinit'):
+            self._call('retro_deinit')
 
     def _write(self):
         """ Persist results and fsync, so a later crash can't lose them """
@@ -555,17 +635,21 @@ class LibretroProbe:
         self._callback = environment_t(self._environment)
         retro_set_environment(self._callback)
 
-    def _init(self):
-        retro_init = self._lib.retro_init
-        retro_init.argtypes = []
-        retro_init.restype = None
-        retro_init()
+    def _call(self, name):
+        """ Call a libretro function that takes and returns nothing """
+        function = getattr(self._lib, name)
+        function.argtypes = []
+        function.restype = None
+        function()
 
-        retro_deinit = getattr(self._lib, 'retro_deinit', None)
-        if retro_deinit:
-            retro_deinit.argtypes = []
-            retro_deinit.restype = None
-            retro_deinit()
+    def _load_game(self):
+        retro_load_game = self._lib.retro_load_game
+        retro_load_game.argtypes = [ctypes.POINTER(RetroGameInfo)]
+        retro_load_game.restype = ctypes.c_bool
+
+        game_info = RetroGameInfo(path=self._content_path.encode())
+        if retro_load_game(ctypes.byref(game_info)):
+            self._call('retro_unload_game')
 
     def _environment(self, cmd, data):
         """ Libretro environment callback """
@@ -839,9 +923,10 @@ class LibretroProbe:
 
 
 if __name__ == '__main__':  # pragma: no cover
-    if len(sys.argv) in (4, 5) and sys.argv[1] == '--probe':
+    if len(sys.argv) in (4, 5, 6) and sys.argv[1] == '--probe':
         LibretroProbe(sys.argv[2], sys.argv[3],
-                      int(sys.argv[4]) if len(sys.argv) == 5 else 0).run()
+                      int(sys.argv[4]) if len(sys.argv) >= 5 else 0,
+                      sys.argv[5] if len(sys.argv) == 6 else None).run()
     else:
         LIB = LibretroWrapper(sys.argv[1])
         print(LIB.system_info)

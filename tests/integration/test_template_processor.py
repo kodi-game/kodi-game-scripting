@@ -166,6 +166,41 @@ def test_process_template(tmpdir):
     assert_identical(filecmp.dircmp(str(tmpdir), REFERENCE_DIR))
 
 
+def test_settings_kept_when_the_probe_finds_none(tmpdir):
+    """ An add-on's settings outlast a core that can't be read """
+    addon_name = 'game.libretro.mygame'
+    with mock.patch.dict('kodi_game_scripting.config.ADDONS', {
+            'mygame': ('mygame', 'Makefile', '.', 'jni', {})}), \
+            mock.patch('kodi_game_scripting.process_game_addons.GitRepo'):
+        addon = KodiGameAddon(addon_name, 'mygame',
+                              GitHubRepo(addon_name, '', ''), str(tmpdir),
+                              None)
+
+    resources = tmpdir.join(addon_name, addon_name, 'resources')
+    settings = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>\n'
+                '<settings version="1">\n'
+                '\t<setting id="mysetting" label="30001" />\n'
+                '</settings>\n')
+    resources.join('settings.xml').write(settings, ensure=True)
+    resources.join('language', 'resource.language.en_gb', 'strings.po').write(
+        'msgid ""\nmsgstr ""\n'
+        '"POT-Creation-Date: 2026-01-01 00:00+0000\\n"\n\n'
+        'msgctxt "#30001"\nmsgid "My setting"\nmsgstr ""\n', ensure=True)
+
+    addon.load_strings()
+    addon.load_settings_xml()
+    addon.process_addon_files()
+    addon.load_library_file()
+    addon.process_addon_files()
+
+    assert not addon.info['library']['loaded']
+    assert resources.join('settings.xml').read() == settings
+    strings = resources.join('language', 'resource.language.en_gb',
+                             'strings.po').read()
+    assert 'msgctxt "#30001"\nmsgid "My setting"' in strings
+    assert '#~' not in strings
+
+
 @pytest.mark.parametrize('git_tag', [False, True])
 def test_stella_pinned_source(tmpdir, git_tag):
     """Use the pinned archive on both passes, despite an old build checkout."""

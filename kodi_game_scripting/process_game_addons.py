@@ -194,6 +194,7 @@ class KodiGameAddons:
             addon.load_git_tag()
             addon.load_addon_xml()
             addon.load_strings()
+            addon.load_settings_xml()
             addon.process_addon_files()
             print(" Processing addon description: {}".format(addon.name))
             addon.process_description_files(self._args.kodi_directory)
@@ -319,6 +320,7 @@ class KodiGameAddon():
             'categories': [],
             'settings': [],
             'oldstrings': [],
+            'settings_xml': '',
             'strings': [],
             'libretro_info': {},
             'libretro_repo': {
@@ -415,6 +417,14 @@ class KodiGameAddon():
         self.info['oldstrings'] = read_strings(
             os.path.join(self._path, self.name))
 
+    def load_settings_xml(self):
+        """ Load the add-on's existing settings.xml as it is """
+        path = os.path.join(self._path, self.name, 'resources',
+                            'settings.xml')
+        if os.path.isfile(path):
+            with open(path, 'r', encoding='utf-8') as settings_file:
+                self.info['settings_xml'] = settings_file.read()
+
     def load_library_file(self):
         """ Load the compiled library file """
         library = None
@@ -442,6 +452,10 @@ class KodiGameAddon():
         except OSError as err:
             self.info['library']['error'] = err
             print("Failed to read output library.")
+
+        # An empty probe keeps the settings the add-on has, and their strings
+        if not self.info['categories'] and self.info['settings_xml']:
+            self.info['strings'] = self.info['oldstrings']
 
         # Update summary for loaded info
         summary_english = self._get_addon_summary()

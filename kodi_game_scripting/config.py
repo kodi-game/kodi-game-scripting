@@ -25,6 +25,11 @@ GITHUB_ORGANIZATION = 'kodi-game'
 GITHUB_ADDON_PREFIX = 'game.libretro.'
 
 # core: {(Libretro repo, Makefile, Directory)}
+#
+# probe_content names the games a core is asked to load while its options are
+# read, for a core that registers them in retro_load_game(). Each is loaded as
+# an empty file of that name, and an option whose key contains the name is
+# taken to be that game's own and left out.
 ADDONS = {
     '2048':                      ('libretro-2048',              'Makefile.libretro', '.',                 'jni', {}),
     '3dengine':                  ('libretro-3dengine',          'Makefile',          '.',                 'jni', {}),
@@ -97,7 +102,9 @@ ADDONS = {
     'fbalpha2012-cps2':          ('fbalpha2012_cps2',           'makefile.libretro', '.',                 'projectfiles/libretro-android/jni', {'soname': 'fbalpha2012_cps2'}),
     'fbalpha2012-cps3':          ('fbalpha2012_cps3',           'makefile.libretro', 'svn-current/trunk', 'svn-current/trunk/projectfiles/libretro-android/jni', {'soname': 'fbalpha2012_cps3'}),
     'fbalpha2012-neogeo':        ('fbalpha2012_neogeo',         'makefile.libretro', '.',                 'projectfiles/libretro-android/jni', {'soname': 'fbalpha2012_neogeo'}),
-    'fbneo':                     ('FBNeo',                      'Makefile',          'src/burner/libretro', 'src/burner/libretro/jni', {}),
+    'fbneo':                     ('FBNeo',                      'Makefile',          'src/burner/libretro', 'src/burner/libretro/jni', {
+        'probe_content': ['pacman.zip', 'mslug.zip'],
+    }),
     'fceumm':                    ('libretro-fceumm',            'Makefile',          '.',                 'jni', {}),
     'flycast':                   ('kodi-game/flycast',          '',                  '.',                 '', {'cmake': True, 'cmake_options': '-DLIBRETRO=ON'}),
     'fmsx':                      ('fmsx-libretro',              'Makefile',          '.',                 'jni', {}),
@@ -126,7 +133,9 @@ ADDONS = {
     'mame2000':                  ('mame2000-libretro',          'Makefile',          '.',                 'jni', {}),
     'mame2003':                  ('mame2003-libretro',          'Makefile',          '.',                 'jni', {}),
     'mame2003_midway':           ('mame2003_midway',            'Makefile',          '.',                 'jni', {}),
-    'mame2003_plus':             ('mame2003-plus-libretro',     'Makefile',          '.',                 'jni', {}),
+    'mame2003_plus':             ('mame2003-plus-libretro',     'Makefile',          '.',                 'jni', {
+        'probe_content': ['aztarac.zip', 'tatacot.zip', 'qix.zip', 'ikari.zip', 'kinst.zip', 'aof.zip', 'mushisam.zip', 'buggyboy.zip'],
+    }),
     'mame2010':                  ('mame2010-libretro',          'Makefile',          '.',                 'jni', {'cmake_options': 'VRENDER=soft PTR64=1'}),  # Huge and longrunning
     'melonds':                   ('melonDS',                    'Makefile',          '.',                 'jni', {}),
     'meowpc98':                  ('libretro-meowPC98',          'Makefile.libretro', 'libretro',          'libretro/jni', {'soname': 'nekop2'}),

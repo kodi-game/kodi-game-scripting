@@ -1,16 +1,20 @@
 /* Test core for LibretroWrapper.
  *
- * Built three times with different defines, to cover the three ways a core
- * can hand over its settings:
+ * Built four times with different defines, to cover the ways a core can
+ * hand over its settings:
  *
  *   (default)               core options v2, from retro_set_environment
  *   TEST_CORE_VARIABLES     SET_VARIABLES only, the oldest API
  *   TEST_CORE_INIT          core options v2, but not until retro_init
+ *   TEST_CORE_LOAD          SET_VARIABLES, not until retro_load_game, and
+ *                           only the options that apply to the game
  */
 
 #include "libretro.h"
 
 #include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 
 static retro_environment_t environ_cb;
 
@@ -98,7 +102,7 @@ void retro_set_environment(retro_environment_t cb)
    cb(RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &allow_no_game);
    cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, NULL);
 
-#ifndef TEST_CORE_INIT
+#if !defined(TEST_CORE_INIT) && !defined(TEST_CORE_LOAD)
    set_options();
 #endif
 }
@@ -113,3 +117,30 @@ void retro_init(void)
 void retro_deinit(void)
 {
 }
+
+#ifdef TEST_CORE_LOAD
+static char game_key[64];
+
+/* Every game has setting1, only "two" has setting2, and each game has a
+ * setting of its own, keyed on its name */
+bool retro_load_game(const struct retro_game_info *game)
+{
+   struct retro_variable game_vars[4] = { { NULL, NULL } };
+   const char *name = strrchr(game->path, '/');
+   unsigned count = 0;
+
+   name = name ? name + 1 : game->path;
+
+   game_vars[count++] = vars[0];
+   if (strcmp(name, "two.zip") == 0)
+      game_vars[count++] = vars[1];
+
+   snprintf(game_key, sizeof(game_key), "%.*s_speed",
+            (int)strcspn(name, "."), name);
+   game_vars[count].key = game_key;
+   game_vars[count].value = "Speed; 100|50";
+
+   environ_cb(RETRO_ENVIRONMENT_SET_VARIABLES, game_vars);
+   return false;
+}
+#endif

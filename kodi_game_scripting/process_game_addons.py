@@ -421,7 +421,8 @@ class KodiGameAddon():
         library_path = os.path.join(self._working_directory,
                                     self.info['library']['file'])
         try:
-            library = LibretroWrapper(library_path)
+            library = LibretroWrapper(
+                library_path, self.info['config'].get('probe_content', []))
             self.info['library']['loaded'] = True
             self.info['system_info'] = library.system_info
             self._apply_libretro_info_defaults(library.system_info)

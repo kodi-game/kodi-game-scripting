@@ -64,6 +64,13 @@ KODI_VALUE_LABELS = {
 DEADZONE_OPTION = re.compile(r'dead_?zone|trigger_?threshold', re.IGNORECASE)
 ZERO_VALUE = re.compile(r'0+(\.0+)?%?')
 
+# Values a core offers for frontends that pace it by its frame rate rather than
+# by blocking on its audio, as Kodi does
+PACING_DEFAULTS = {
+    'reicast_threaded_rendering': 'disabled',  # Flycast
+    'reicast_vblank_pacing': 'enabled',  # Flycast
+}
+
 
 def main():
     """ Process Kodi Game addons and unify project files """
@@ -689,6 +696,9 @@ class KodiGameAddon():
         if DEADZONE_OPTION.search(option.id):
             default = next((value.value for value in option.values
                             if ZERO_VALUE.fullmatch(value.value)), default)
+        pacing_default = PACING_DEFAULTS.get(option.id)
+        if any(value.value == pacing_default for value in option.values):
+            default = pacing_default
 
         return {
             'id': option.id,

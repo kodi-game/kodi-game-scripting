@@ -232,6 +232,13 @@ ADDONS = {
     'vice_xscpu64':              ('vice-libretro',              'Makefile',          '.',                 'jni', {'soname': 'vice_xscpu64', 'cmake_options': 'EMUTYPE=xscpu64'}),
     'vice_xvic':                 ('vice-libretro',              'Makefile',          '.',                 'jni', {'soname': 'vice_xvic', 'cmake_options': 'EMUTYPE=xvic'}),
     'virtualjaguar':             ('virtualjaguar-libretro',     'Makefile',          '.',                 'jni', {'cmake_options_osx_x86_64': 'BLITTER_SIMD=sse2'}),
+    'xemu':                      ('WizzardSK/xemu-libretro',    'Makefile',          'build',             '', {
+        'branch': 'libretro',
+        'commit': 'faefb7d80895381a5f0b9e9f54184db8422c1a7d',
+        'configure_options': '--target-list=i386-softmmu "--extra-cflags=-DXBOX=1 -Wno-error" -Dlibretro=true -Db_staticpic=true -Dpipewire=disabled',
+        'cmake_options': 'xemu_libretro.so',
+        'exclude_platforms': ['android-aarch64', 'android-armv7', 'osx-x86_64', 'osx-arm64', 'windows-i686', 'windows-x86_64'],
+    }),
     'xmil':                      ('xmil-libretro',              'Makefile.libretro', 'libretro',          'libretro/jni', {'soname': 'x1'}),
     'xrick':                     ('xrick-libretro',             'Makefile.libretro', '.',                 'jni', {}),
     'yabasanshiro':              ('yabause',                    'Makefile',          'yabause/src/libretro', 'yabause/src/libretro/jni', {'branch': 'yabasanshiro'}),

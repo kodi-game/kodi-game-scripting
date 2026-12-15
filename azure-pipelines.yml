@@ -108,11 +108,31 @@ jobs:
         dpkg -s libvulkan-dev || sudo apt install -y libvulkan-dev
         dpkg -s llvm-dev || sudo apt install -y llvm-dev
         dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
+
+        # xemu
+        dpkg -s glslang-dev || sudo apt install -y glslang-dev
+        dpkg -s libegl-dev || sudo apt install -y libegl-dev
+        dpkg -s libepoxy-dev || sudo apt install -y libepoxy-dev
+        dpkg -s libgl-dev || sudo apt install -y libgl-dev
+        dpkg -s libglib2.0-dev || sudo apt install -y libglib2.0-dev
+        dpkg -s libpixman-1-dev || sudo apt install -y libpixman-1-dev
+        dpkg -s libsamplerate0-dev || sudo apt install -y libsamplerate0-dev
+        dpkg -s libslirp-dev || sudo apt install -y libslirp-dev
+        dpkg -s libusb-1.0-0-dev || sudo apt install -y libusb-1.0-0-dev
+        dpkg -s libvulkan-dev || sudo apt install -y libvulkan-dev
+        dpkg -s libx11-dev || sudo apt install -y libx11-dev
+        dpkg -s libxxhash-dev || sudo apt install -y libxxhash-dev
+        dpkg -s ninja-build || sudo apt install -y ninja-build
+        dpkg -s python3-venv || sudo apt install -y python3-venv
+        dpkg -s python3-yaml || sudo apt install -y python3-yaml
+        dpkg -s spirv-tools || sudo apt install -y spirv-tools
+        dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
       addons:
         - yabause
         - yabasanshiro
         - xrick
         - xmil
+        - xemu
         - virtualjaguar
         - vice_xvic
         - vice_xscpu64

@@ -108,6 +108,11 @@ jobs:
         dpkg -s libvulkan-dev || sudo apt install -y libvulkan-dev
         dpkg -s llvm-dev || sudo apt install -y llvm-dev
         dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
+
+        # supermodel
+        dpkg -s libgl-dev || sudo apt install -y libgl-dev
+        dpkg -s libglu1-mesa-dev || sudo apt install -y libglu1-mesa-dev
+        dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
       addons:
         - yabause
         - yabasanshiro
@@ -137,6 +142,7 @@ jobs:
         - theodore
         - tgbdual
         - swanstation
+        - supermodel
         - supafaust
         - stella2023
         - stella2014

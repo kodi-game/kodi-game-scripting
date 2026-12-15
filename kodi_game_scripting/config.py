@@ -194,6 +194,11 @@ ADDONS = {
     'stella2014':                ('stella2014-libretro',        'Makefile',          '.',                 'jni', {}),
     'stella2023':                ('stella2023',                 'Makefile',          'src/os/libretro',   'src/os/libretro/jni', {}),
     'supafaust':                 ('supafaust',                  'Makefile',          '.',                 'jni', {'soname': 'mednafen_supafaust', 'exclude_platforms': ['osx-x86_64', 'osx-arm64']}),
+    'supermodel':                ('Libretro-Supermodel',        'Makefile',          '.',                 'jni', {
+        'commit': '9b4aece23e968207b69dd662c0e5b7d2dbce39a9',
+        'exclude_platforms': ['android-aarch64', 'android-armv7', 'osx-x86_64', 'osx-arm64', 'windows-i686', 'windows-x86_64'],
+        'platform_linux_aarch64': 'linux-aarch64',
+    }),
     'swanstation':               ('swanstation',                '',                  '.',                 '', {'branch': 'main', 'cmake': True}),
     'tgbdual':                   ('tgbdual-libretro',           'Makefile',          '.',                 'jni', {}),
     'theodore':                  ('kodi-game/theodore',         'Makefile',          '.',                 'jni', {}),

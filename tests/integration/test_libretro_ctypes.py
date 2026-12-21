@@ -114,6 +114,21 @@ def test_options_registered_in_retro_init(tmpdir):
     assert [o.id for o in lib.options] == ['setting1', 'setting2']
 
 
+def test_options_registered_in_retro_load_game(tmpdir):
+    """ Test a core that doesn't register its options until a game loads
+
+    The options are those of every game it is given, without the ones that
+    belong to one game. """
+    library = compile_testlibrary(str(tmpdir), '_load')
+
+    assert LibretroWrapper(library).options == []
+
+    lib = LibretroWrapper(library, ['one.zip', 'two.zip'])
+    assert [o.id for o in lib.options] == ['setting1', 'setting2']
+    assert lib.options[1].values == [('0', ''), ('1', ''), ('2', ''),
+                                     ('3', '')]
+
+
 def test_load_missing_library(tmpdir):
     """ Test that a library that can't be loaded says why """
     missing = os.path.join(str(tmpdir), 'does-not-exist.so')

@@ -458,7 +458,7 @@ class KodiGameAddon():
             self.info['library']['opengl'] = library.opengl_linkage
         except OSError as err:
             self.info['library']['error'] = err
-            print("Failed to read output library.")
+            print(f"Failed to read output library: {err}")
 
         # An empty probe keeps the settings the add-on has, and their strings
         if not self.info['categories'] and self.info['settings_xml']:

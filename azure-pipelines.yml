@@ -113,6 +113,12 @@ jobs:
         dpkg -s libgl-dev || sudo apt install -y libgl-dev
         dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
 
+        # vita3k
+        dpkg -s libcurl4-openssl-dev || sudo apt install -y libcurl4-openssl-dev
+        dpkg -s libdbus-1-dev || sudo apt install -y libdbus-1-dev
+        dpkg -s libssl-dev || sudo apt install -y libssl-dev
+        dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
+
         # xemu
         dpkg -s glslang-dev || sudo apt install -y glslang-dev
         dpkg -s libegl-dev || sudo apt install -y libegl-dev
@@ -137,6 +143,7 @@ jobs:
         - xrick
         - xmil
         - xemu
+        - vita3k
         - virtualjaguar
         - vice_xvic
         - vice_xscpu64

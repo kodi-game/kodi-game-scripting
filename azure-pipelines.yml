@@ -113,11 +113,17 @@ jobs:
         dpkg -s libgl-dev || sudo apt install -y libgl-dev
         dpkg -s libglu1-mesa-dev || sudo apt install -y libglu1-mesa-dev
         dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
+
+        # vita3k
+        dpkg -s libcurl4-openssl-dev || sudo apt install -y libcurl4-openssl-dev
+        dpkg -s libssl-dev || sudo apt install -y libssl-dev
+        dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
       addons:
         - yabause
         - yabasanshiro
         - xrick
         - xmil
+        - vita3k
         - virtualjaguar
         - vice_xvic
         - vice_xscpu64

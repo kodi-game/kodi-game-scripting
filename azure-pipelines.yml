@@ -111,7 +111,6 @@ jobs:
 
         # supermodel
         dpkg -s libgl-dev || sudo apt install -y libgl-dev
-        dpkg -s libglu1-mesa-dev || sudo apt install -y libglu1-mesa-dev
         dpkg -s zlib1g-dev || sudo apt install -y zlib1g-dev
 
         # xemu

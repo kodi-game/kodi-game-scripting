@@ -245,6 +245,13 @@ ADDONS = {
     'vice_xscpu64':              ('vice-libretro',              'Makefile',          '.',                 'jni', {'soname': 'vice_xscpu64', 'cmake_options': 'EMUTYPE=xscpu64'}),
     'vice_xvic':                 ('vice-libretro',              'Makefile',          '.',                 'jni', {'soname': 'vice_xvic', 'cmake_options': 'EMUTYPE=xvic'}),
     'virtualjaguar':             ('virtualjaguar-libretro',     'Makefile',          '.',                 'jni', {'cmake_options_osx_x86_64': 'BLITTER_SIMD=sse2'}),
+    'vita3k':                    ('WizzardSK/vita3k-libretro',  '',                  '',                  '', {
+        'branch': 'libretro',
+        'cmake': True,
+        'cmake_options': '-DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DVITA3K_FORCE_CUSTOM_BOOST=ON',
+        'exclude_platforms': ['android-aarch64', 'android-armv7', 'osx-x86_64', 'osx-arm64', 'windows-i686', 'windows-x86_64'],
+        'submodules': True,
+    }),
     'xemu':                      ('WizzardSK/xemu-libretro',    'Makefile',          'build',             '', {
         'branch': 'libretro',
         'commit': 'faefb7d80895381a5f0b9e9f54184db8422c1a7d',
